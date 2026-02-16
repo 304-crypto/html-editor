@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>블로그 HTML 에디터 Pro Master v2.4★★★★★</title>
+ <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✏️</text></svg>">
+
+  <!-- Libraries (CDN Only) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css" />
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/search/matchesonscrollbar.css" />
+
+  <style>
+    /* ============ Professional UI Design System ============ */
+    :root {
+      --primary: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.4);
+      --bg-dark: #0f172a;
+      --bg-darker: #020617;
+      --bg-light: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --border: #334155;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body.dark-mode {
+      --bg-dark: #000000;
+      --bg-darker: #111111;
+      --bg-light: #222222;
+      --border: #444444;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', 'Malgun Gothic', system-ui, sans-serif;
+      background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-darker) 100%);
+      color: var(--text-primary);
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============ Header & Toolbar ============ */
+    .header {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(15px);
+      border-bottom: 2px solid var(--primary);
+      padding: 0.6rem 1.25rem;
+      z-index: 100;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .header h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn {
+      padding: 0.4rem 0.75rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      filter: brightness(1.1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--bg-light);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-icon {
+      padding: 0.4rem;
+      min-width: 34px;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .separator {
+      width: 1.5px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 0.3rem;
+    }
+
+    /* ============ Workspace ============ */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ✅ 모바일 반응형: 상하 분할 */
+    @media (max-width: 768px) {
+      .workspace {
+        flex-direction: column;
+      }
+      
+      #editor-pane {
+        width: 100% !important;
+        height: 50%;
+        border-right: none;
+        border-bottom: 2px solid var(--border);
+      }
+      
+      #preview-pane {
+        width: 100% !important;
+        height: 50%;
+      }
+      
+      #resizer {
+        width: 100%;
+        height: 6px;
+        cursor: row-resize;
+      }
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pane-header {
+      background: var(--bg-darker);
+      padding: 0.4rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .zoom-box {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .zoom-val {
+      min-width: 38px;
+      text-align: center;
+      font-family: monospace;
+      font-size: 0.75rem;
+    }
+
+    #editor-pane {
+      width: 50%;
+      border-right: 2px solid var(--border);
+    }
+
+    .CodeMirror {
+      height: 100% !important;
+      font-size: 14px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      transition: background 0.3s;
+    }
+
+    body:not(.dark-mode) .CodeMirror {
+      background: #ffffff !important;
+      color: #000 !important;
+    }
+
+    body.dark-mode .CodeMirror {
+      background: #0d1117 !important;
+      color: #c9d1d9 !important;
+    }
+
+    body.dark-mode .CodeMirror-gutters {
+      background: #0d1117 !important;
+      border-right: 1px solid #30363d;
+    }
+
+    body.dark-mode .CodeMirror-linenumber {
+      color: #8b949e !important;
+    }
+
+    body.dark-mode .cm-tag {
+      color: #7ee787 !important;
+    }
+
+    body.dark-mode .cm-attribute {
+      color: #d2a8ff !important;
+    }
+
+    body.dark-mode .cm-string {
+      color: #a5d6ff !important;
+    }
+
+    body.dark-mode .cm-atom {
+      color: #ff7b72 !important;
+    }
+
+    body.dark-mode .cm-keyword {
+      color: #ff7b72 !important;
+    }
+
+    body.dark-mode .cm-comment {
+      color: #8b949e !important;
+    }
+
+    body.dark-mode .cm-meta {
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .cm-bracket {
+      color: #c9d1d9 !important;
+    }
+
+    .cm-highlight-flash {
+      background: rgba(255, 235, 59, 0.4) !important;
+      color: #fff !important;
+      text-shadow: 0 0 10px #ffeb3b;
+    }
+
+    #preview-pane {
+      width: 50%;
+      background: #f8fafc !important;
+    }
+
+    .preview-content {
+      flex: 1;
+      overflow: auto;
+      padding: 2.5rem;
+      background: #f1f5f9 !important;
+      height: auto;
+      position: relative;
+    }
+
+    .preview-viewport {
+      background: white !important;
+      transform-origin: top center;
+      transition: transform 0.3s;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      height: auto;
+      min-height: 100%;
+    }
+
+    iframe#preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      overflow: hidden;
+    }
+
+    #resizer {
+      width: 6px;
+      background: var(--border);
+      cursor: col-resize;
+      transition: background 0.2s;
+      z-index: 50;
+    }
+
+    #resizer:hover {
+      background: var(--primary);
+    }
+
+    /* ============ Modals & Theme Grid ============ */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-dark);
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 650px;
+      width: 92%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    .modal-card::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .modal-card::-webkit-scrollbar-track {
+      background: var(--bg-darker);
+      border-radius: 10px;
+    }
+
+    .modal-card::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 10px;
+    }
+
+    .modal-card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+      padding-right: 30px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: var(--transition);
+    }
+
+    .modal-close:hover {
+      color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 0.7rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-darker);
+      color: var(--text-primary);
+    }
+
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .color-dot:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .theme-card {
+      background: var(--bg-darker);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem;
+      cursor: pointer;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .theme-card.active {
+      border-color: var(--primary);
+      background: var(--bg-light);
+    }
+
+    .theme-card .color-dot {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 35px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: var(--primary);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 100px;
+      font-weight: 800;
+      transition: transform 0.4s;
+      z-index: 9999;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ========== 인라인 패널 시스템 ========== */
+    .inline-panel {
+      display: none;
+      background: var(--bg-darker);
+      border-bottom: 2px solid var(--border);
+      padding: 15px 20px;
+      animation: slideDown 0.3s ease;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .inline-panel.active {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .panel-header h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .panel-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+      line-height: 1;
+      padding: 0;
+    }
+
+    .panel-close:hover {
+      color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .panel-content {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .panel-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .panel-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 100px;
+    }
+
+    .panel-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-light);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .panel-preview {
+      background: var(--bg-light);
+      padding: 12px 15px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      min-height: 40px;
+      font-size: 0.9rem;
+      flex: 1;
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      justify-content: flex-end;
+    }
+
+    /* 색상 그리드 - 가로 정렬 */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 40px);
+      gap: 8px;
+    }
+
+    /* 글씨 크기 숫자 강조 */
+    body.dark-mode .cm-number {
+      color: #FFD700 !important;
+      font-weight: 700 !important;
+      background: rgba(255, 215, 0, 0.15);
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+
+<body class="light-mode">
+  <header class="header">
+    <div class="header-top">
+      <h1>🎨 Blog HTML Editor <span style="font-size:0.75rem; opacity:0.8;">PRO MASTER v2.3</span></h1>
+      <div class="main-actions">
+        <button class="btn btn-secondary btn-icon" id="dark-toggle" onclick="toggleDarkMode()">☀️</button>
+        <div class="separator"></div>
+        <button class="btn btn-primary" onclick="copyHTML()">📋 전체 복사</button>
+        <button class="btn btn-success" onclick="saveToLocal()">💾 저장</button>
+        <button class="btn btn-danger" onclick="resetEditor()">🔄 리셋</button>
+        <button class="btn btn-danger" style="background:#dc2626;" onclick="clearCache()">🧹 캐시 삭제</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="btn btn-secondary btn-icon" title="Undo" onclick="editor.undo()">⟲</button>
+        <button class="btn btn-secondary btn-icon" title="Redo" onclick="editor.redo()">⟳</button>
+      </div>
+
+      <div class="separator"></div>
+
+      <button class="btn btn-primary" onclick="openModal('themes')">🌈 테마 갤러리</button>
+      <button class="btn btn-success" onclick="applyThemeInline()">🎨 테마를 코드에 적용</button>
+      <button class="btn btn-secondary" onclick="restoreBeforeTheme()">↩️ 적용 전으로 되돌리기</button>
+
+      <!-- ✅ 새로 추가된 버튼 -->
+      <button class="btn btn-secondary" onclick="removeHeadingStyles()">🧹 제목 스타일만 제거</button>
+
+      <button class="btn btn-secondary" onclick="openModal('toc')">📑 자동 목차</button>
+      <button class="btn btn-secondary" onclick="insertAd()">📺 광고</button>
+      <button class="btn btn-secondary" onclick="openModal('seo')">🔍 SEO JSON-LD</button>
+      <button class="btn btn-success" onclick="openModal('converter')">🔄 HTML↔MD</button>
+
+      <div class="separator"></div>
+
+      <div class="toolbar-group">
+        <button class="btn btn-secondary btn-icon" title="Bold" onclick="wrapSelection('b')"><b>B</b></button>
+        <button class="btn btn-secondary btn-icon" title="Underline" onclick="wrapSelection('u')"><u>U</u></button>
+        <button class="btn btn-secondary btn-icon" title="글씨색" onclick="togglePanel('textcolor')">🎨</button>
+        <button class="btn btn-secondary btn-icon" title="하이라이트" onclick="togglePanel('highlight')">🖍️</button>
+        <button class="btn btn-secondary btn-icon" title="밑줄스타일" onclick="togglePanel('underline')">__</button>
+      </div>
+
+      <div class="separator"></div>
+
+      <div class="toolbar-group">
+        <button class="btn btn-secondary btn-icon" title="왼쪽정렬" onclick="applyAlign('left')">◀️</button>
+        <button class="btn btn-secondary btn-icon" title="중앙정렬" onclick="applyAlign('center')">▣</button>
+        <button class="btn btn-secondary btn-icon" title="오른쪽정렬" onclick="applyAlign('right')">▶️</button>
+      </div>
+
+      <div class="separator"></div>
+
+      <div class="toolbar-group">
+        <button class="btn btn-secondary" onclick="openModal('h')">H#</button>
+        <button class="btn btn-secondary" onclick="togglePanel('img')">🖼️ 이미지</button>
+        <button class="btn btn-secondary" onclick="togglePanel('url')">🔗 링크</button>
+        <button class="btn btn-secondary" onclick="togglePanel('designbox')">📦 박스</button>
+        <button class="btn btn-secondary" onclick="openModal('cta')">✨ 버튼</button>
+        <button class="btn btn-secondary" onclick="openModal('app')">📱 앱</button>
+        <button class="btn btn-secondary" onclick="insBRQuick()">↩️ BR</button>
+        <button class="btn btn-secondary" onclick="insertFairTrade()">⚖️ 공정</button>
+        <button class="btn btn-secondary btn-icon" title="Table" onclick="openModal('tbl')">▦</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== 인라인 패널 (툴바 아래) ========== -->
+  <div class="inline-panel" id="inline-panel">
+    <div class="panel-header">
+      <h3 id="panel-title">패널</h3>
+      <button class="panel-close" onclick="closePanel()">×</button>
+    </div>
+    <div class="panel-content" id="panel-content">
+      <!-- 동적으로 내용이 들어감 -->
+    </div>
+  </div>
+
+  <main class="workspace">
+    <section class="pane" id="editor-pane">
+      <div class="pane-header">
+        <span>HTML Code</span>
+        <div class="controls">
+          <div class="zoom-box">
+            <button class="btn" style="padding:2px 8px;" onclick="adjustFont(-1)">-</button>
+            <span class="zoom-val" id="font-size-val">14px</span>
+            <button class="btn" style="padding:2px 8px;" onclick="adjustFont(1)">+</button>
+          </div>
+        </div>
+      </div>
+      <textarea id="cm-textarea"></textarea>
+    </section>
+
+    <div id="resizer"></div>
+
+    <section class="pane" id="preview-pane">
+      <div class="pane-header">
+        <span>Preview</span>
+        <div class="controls">
+          <div class="zoom-box">
+            <button class="btn" style="padding:2px 8px;" onclick="adjustScale(-0.1)">-</button>
+            <span class="zoom-val" id="scale-val">100%</span>
+            <button class="btn" style="padding:2px 8px;" onclick="adjustScale(0.1)">+</button>
+          </div>
+
+          <div class="toolbar-group">
+            <button class="btn btn-secondary btn-icon view-opt active" id="view-100"
+              onclick="setVWidth('100%', '100')">🖥️</button>
+            <button class="btn btn-secondary btn-icon view-opt" id="view-768"
+              onclick="setVWidth('768px', '768')">📱</button>
+            <button class="btn btn-secondary btn-icon view-opt" id="view-375"
+              onclick="setVWidth('375px', '375')">🤳</button>
+            <button class="btn btn-secondary btn-icon" id="preview-click-toggle" title="미리보기 클릭 모드"
+              onclick="togglePreviewClickMode()">🔒</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-content">
+        <div class="preview-viewport" id="viewport">
+          <iframe id="preview-frame"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast">Copy Success!</div>
+
+  <!-- 테마 갤러리 모달 -->
+  <div class="modal" id="modal-themes">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('themes')">×</button>
+      <h2>🌈 테마 갤러리</h2>
+      <div class="theme-grid" id="theme-grid"></div>
+      <div style="margin-top:1.5rem;">
+        <button class="btn btn-secondary" style="width:100%;" onclick="closeModal('themes')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 목차 모달 -->
+  <div class="modal" id="modal-toc">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('toc')">×</button>
+      <h2>📑 목차 생성</h2>
+      <div class="field">
+        <label>스타일</label>
+        <select id="toc-style">
+          <option value="box">Modern Box</option>
+          <option value="list">Minimal List</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="generateTOC()">생성 및 삽입</button>
+    </div>
+  </div>
+
+  <!-- SEO JSON-LD 모달 -->
+  <div class="modal" id="modal-seo">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('seo')">×</button>
+      <h2>🔍 JSON-LD</h2>
+      <div class="field">
+        <label>타입</label>
+        <select id="seo-type">
+          <option value="Article">Article</option>
+          <option value="FAQPage">FAQ</option>
+        </select>
+      </div>
+      <div id="seo-p"
+        style="background:#000; color:#4ade80; padding:8px; font-size:0.75rem; font-family:monospace; margin-bottom:1rem;">
+      </div>
+      <button class="btn btn-success" id="seo-btn" onclick="makeJSONLD()">생성</button>
+      <button class="btn btn-primary" id="seo-ins" style="display:none;" onclick="insJSONLD()">삽입</button>
+    </div>
+  </div>
+
+  <!-- 제목 모달 -->
+  <div class="modal" id="modal-h">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('h')">×</button>
+      <h2>제목 삽입</h2>
+      <div class="field">
+        <label>레벨</label>
+        <select id="h-lv">
+          <option value="2">H2</option>
+          <option value="3">H3</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>내용</label>
+        <input type="text" id="h-txt" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="insH()">삽입</button>
+    </div>
+  </div>
+
+  <!-- 이미지 모달 -->
+  <div class="modal" id="modal-img">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('img')">×</button>
+      <h2>이미지 삽입</h2>
+
+      <div class="field">
+        <label>이미지 타입</label>
+        <select id="img-type" onchange="toggleImgLinkField()">
+          <option value="normal">일반 이미지</option>
+          <option value="linked">링크가 있는 이미지</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>이미지 URL (워드프레스 미디어 링크)</label>
+        <input type="text" id="img-url" />
+      </div>
+
+      <div class="field">
+        <label>Alt 설명</label>
+        <input type="text" id="img-alt" value="이미지" />
+      </div>
+
+      <div class="field" id="img-link-field" style="display: none;">
+        <label>링크 URL (이미지 클릭 시 이동할 주소)</label>
+        <input type="text" id="img-link-url" placeholder="https://..." />
+      </div>
+
+      <div class="field" id="img-link-target-field" style="display: none;">
+        <label>링크 타겟</label>
+        <select id="img-link-target" disabled>
+          <option value="_self">현재 창 (_self)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>이미지 크기</label>
+        <select id="img-size-preset" onchange="updateImgSizeSlider()">
+          <option value="100">전체 너비 (100%)</option>
+          <option value="80">크게 (80%)</option>
+          <option value="60">중간 (60%)</option>
+          <option value="40">작게 (40%)</option>
+          <option value="custom">사용자 정의</option>
+        </select>
+      </div>
+
+      <div class="field" id="img-size-slider-field" style="display: none;">
+        <label>사용자 정의 크기</label>
+        <input type="range" id="img-size-slider" min="20" max="100" value="100" step="5" />
+        <div
+          style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-top: 5px;">
+          <span>20%</span>
+          <span id="img-size-value"
+            style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px; font-weight: 500;">100%</span>
+          <span>100%</span>
+        </div>
+      </div>
+
+      <div class="field"
+        style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px;">
+        <input type="checkbox" id="wp-mode" style="width: auto; margin: 0;" />
+        <label for="wp-mode" style="margin: 0; color: #10b981; font-weight: 800;">워드프레스 구텐베르크 호환 모드</label>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; margin-top: 1rem;" onclick="insImg()">삽입</button>
+    </div>
+  </div>
+
+  <!-- 링크 모달 -->
+  <div class="modal" id="modal-url">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('url')">×</button>
+      <h2>링크 삽입</h2>
+      <div class="field">
+        <label>텍스트 (선택한 글자가 자동 입력됩니다)</label>
+        <input type="text" id="url-txt" placeholder="표시할 글자" />
+      </div>
+      <div class="field">
+        <label>주소</label>
+        <input type="text" id="url-val" placeholder="https://..." />
+      </div>
+
+      <div class="field">
+        <label>링크 타겟</label>
+        <select id="url-target" disabled>
+          <option value="_self">현재 창 (_self)</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('url')">취소</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="insURL()">삽입</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA 버튼 모달 -->
+  <div class="modal" id="modal-cta">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('cta')">×</button>
+      <h2>✨ 반짝이는 버튼 생성기</h2>
+
+      <div class="field">
+        <label>버튼 텍스트</label>
+        <input type="text" id="cta-txt" value="버튼 클릭하기 👉" />
+      </div>
+
+      <div class="field">
+        <label>링크 URL</label>
+        <input type="url" id="cta-url" placeholder="https://example.com" />
+      </div>
+
+      <div class="field">
+        <label>링크 타겟</label>
+        <select id="cta-target" disabled>
+          <option value="_self">현재 창 (_self)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>배경 색상</label>
+        <input type="text" id="cta-bg-color" value="#00FFEF" placeholder="#00FFEF" maxlength="7" />
+        <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px;">
+          <div class="color-dot" data-color="#FF00FF" style="background: #FF00FF;" title="마젠타"></div>
+          <div class="color-dot" data-color="#00FFEF" style="background: #00FFEF;" title="틱톡 블루"></div>
+          <div class="color-dot" data-color="#FFF700" style="background: #FFF700;" title="네온 옐로우"></div>
+          <div class="color-dot" data-color="#39FF14" style="background: #39FF14;" title="네온 그린"></div>
+          <div class="color-dot" data-color="#FF3CAC" style="background: #FF3CAC;" title="핑크"></div>
+          <div class="color-dot" data-color="#FF7F50" style="background: #FF7F50;" title="코랄"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>텍스트 색상</label>
+        <input type="text" id="cta-text-color" value="#000000" placeholder="#000000" maxlength="7" />
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px;">
+          <div class="color-dot" data-color="#000000" style="background: #000000;" title="검정"></div>
+          <div class="color-dot" data-color="#FFFFFF" style="background: #FFFFFF; border: 1px solid #ccc;" title="흰색">
+          </div>
+          <div class="color-dot" data-color="#333333" style="background: #333333;" title="다크 그레이"></div>
+          <div class="color-dot" data-color="#666666" style="background: #666666;" title="그레이"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>버튼 너비</label>
+        <select id="cta-width">
+          <option value="100%">전체 너비 (100%)</option>
+          <option value="auto">자동 크기</option>
+          <option value="300px">고정 (300px)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>폰트 크기</label>
+        <input type="range" id="cta-font-size" min="14" max="28" value="20" />
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary);">
+          <span>작게</span>
+          <span id="cta-font-size-value">20px</span>
+          <span>크게</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>버튼 스타일</label>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="cta-shiny" checked />
+            <span>✨ 반짝이는 효과</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="cta-float" checked />
+            <span>🎈 떠다니는 애니메이션</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="cta-shadow" checked />
+            <span>🌟 그림자 효과</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="cta-gradient" />
+            <span>🌈 그라데이션 배경</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>호버 효과</label>
+        <select id="cta-hover">
+          <option value="opacity">투명도 변화</option>
+          <option value="scale">크기 변화</option>
+          <option value="pulse">펄스</option>
+        </select>
+      </div>
+
+      <div
+        style="background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); border-radius: 12px; padding: 20px; margin: 15px 0; display: flex; justify-content: center; align-items: center; min-height: 80px;">
+        <div id="cta-preview" style="display: inline-flex;"></div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;" onclick="insCTA()">삽입</button>
+    </div>
+  </div>
+
+
+  <!-- 앱 다운로드 블록 모달 -->
+  <div class="modal" id="modal-app">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('app')">×</button>
+      <h2>📱 앱 다운로드 블록</h2>
+
+      <div class="field">
+        <label>앱 이름</label>
+        <input type="text" id="app-name" placeholder="예) 토스, 네이버페이" />
+      </div>
+
+      <div class="field">
+        <label>아이콘 URL (작은 아이콘 1개)</label>
+        <input type="text" id="app-icon" placeholder="https://... (png/webp 추천)" />
+      </div>
+
+      <div class="field">
+        <label>Google Play 링크 (없으면 비워두기)</label>
+        <input type="text" id="app-google" placeholder="https://play.google.com/store/apps/details?id=..." />
+      </div>
+
+      <div class="field">
+        <label>App Store 링크 (없으면 비워두기)</label>
+        <input type="text" id="app-apple" placeholder="https://apps.apple.com/..." />
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;" onclick="insAppBlock()">삽입</button>
+    </div>
+  </div>
+
+
+  <!-- HTML ↔ Markdown 변환기 모달 -->
+  <div class="modal" id="modal-converter">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('converter')">×</button>
+      <h2>🔄 HTML ↔ Markdown 변환기</h2>
+
+      <div class="field">
+        <label>변환 방향</label>
+        <div style="display:flex;gap:10px;margin-bottom:15px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="convertToMarkdown()">HTML → Markdown</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="convertToHTML()">Markdown → HTML</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>입력</label>
+        <textarea id="converter-input"
+          style="width:100%;height:200px;font-family:monospace;font-size:13px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-light);color:var(--text-primary);"
+          placeholder="변환할 내용을 입력하세요..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>출력 (복사 가능)</label>
+        <textarea id="converter-output" readonly
+          style="width:100%;height:200px;font-family:monospace;font-size:13px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-darker);color:#4ade80;"
+          placeholder="변환 결과가 여기 표시됩니다"></textarea>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-success" style="flex:1;" onclick="copyConverterOutput()">📋 결과 복사</button>
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('converter')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 테이블 모달 -->
+  <div class="modal" id="modal-tbl">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('tbl')">×</button>
+      <h2>테이블</h2>
+      <div style="display:flex; gap:10px;">
+        <input type="number" id="tbl-r" value="3" placeholder="행" />
+        <input type="number" id="tbl-c" value="2" placeholder="열" />
+      </div>
+      <button class="btn btn-primary" style="width:100%; margin-top:1rem;" onclick="insTbl()">삽입</button>
+    </div>
+  </div>
+
+  <!-- CodeMirror -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/search/searchcursor.min.js"></script>
+
+  <script>
+    // ✅ 전역 에러 핸들러 - 모든 에러 완전 차단
+    window.addEventListener('error', (e) => {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      return false;
+    }, true);
+
+    // unhandledrejection 에러도 차단
+    window.addEventListener('unhandledrejection', (e) => {
+      e.preventDefault();
+      return false;
+    });
+
+    // console.error 오버라이드 (선택사항)
+    const originalError = console.error;
+    console.error = function(...args) {
+      if (args[0] && typeof args[0] === 'string' && args[0].includes('ResizeObserver')) {
+        return; // ResizeObserver 에러 무시
+      }
+      originalError.apply(console, args);
+    };
+
+    const THEMES = [
+      { n: '에메랄드', h2: '#2ecc71', h3: '#27ae60', m: '#E8F5E9', c: 'linear-gradient(135deg,#ff6f00,#ff8f00)' },
+      { n: '오션블루', h2: '#3498db', h3: '#2980b9', m: '#e3f2fd', c: 'linear-gradient(135deg,#3498db,#2c3e50)' },
+      { n: '선셋로즈', h2: '#e91e63', h3: '#c2185b', m: '#fce4ec', c: 'linear-gradient(135deg,#ff4081,#c2185b)' },
+      { n: '로얄퍼플', h2: '#9b59b6', h3: '#8e44ad', m: '#f3e5f5', c: 'linear-gradient(135deg,#8e44ad,#34495e)' },
+      { n: '딥오렌지', h2: '#e67e22', h3: '#d35400', m: '#fff3e0', c: 'linear-gradient(135deg,#e67e22,#2c3e50)' },
+      { n: '포레스트', h2: '#16a085', h3: '#118d73', m: '#e8f3f1', c: 'linear-gradient(135deg,#16a085,#2c3e50)' },
+      { n: '골드체인', h2: '#f1c40f', h3: '#f39c12', m: '#fef9e7', c: 'linear-gradient(135deg,#1c1c1c,#f39c12)' },
+      { n: '차콜노아', h2: '#34495e', h3: '#2c3e50', m: '#ebf5fb', c: 'linear-gradient(135deg,#7f8c8d,#2c3e50)' },
+      { n: '네온사이버', h2: '#00ffcc', h3: '#00d4aa', m: '#e0fff9', c: 'linear-gradient(135deg,#6600ff,#00ffcc)' },
+      { n: '체리소다', h2: '#ff4757', h3: '#e84118', m: '#ffecef', c: 'linear-gradient(135deg,#ff4757,#2f3542)' },
+      { n: '라벤더', h2: '#a29bfe', h3: '#6c5ce7', m: '#f0efff', c: 'linear-gradient(135deg,#a29bfe,#6c5ce7)' },
+      { n: '민트프레시', h2: '#55efc4', h3: '#00b894', m: '#e8fdf8', c: 'linear-gradient(135deg,#55efc4,#00b894)' },
+      { n: '스카이', h2: '#0984e3', h3: '#74b9ff', m: '#e1f5ff', c: 'linear-gradient(135deg,#0984e3,#74b9ff)' },
+      { n: '레드와인', h2: '#c0392b', h3: '#96281b', m: '#f9ebea', c: 'linear-gradient(135deg,#c0392b,#2c3e50)' },
+      { n: '슬레이트', h2: '#95a5a6', h3: '#7f8c8d', m: '#f2f4f4', c: 'linear-gradient(135deg,#95a5a6,#2c3e50)' },
+      { n: '라임', h2: '#badc58', h3: '#6ab04c', m: '#f4f9e9', c: 'linear-gradient(135deg,#badc58,#6ab04c)' },
+      { n: '피치핑크', h2: '#ffbe76', h3: '#f0932b', m: '#fff4e6', c: 'linear-gradient(135deg,#ffbe76,#f0932b)' },
+      { n: '베리펀치', h2: '#ff7979', h3: '#eb4d4b', m: '#ffeded', c: 'linear-gradient(135deg,#ff7979,#eb4d4b)' },
+      { n: '인디고', h2: '#4834d4', h3: '#686de0', m: '#ededff', c: 'linear-gradient(135deg,#4834d4,#686de0)' },
+      { n: '시안테일', h2: '#22a6b3', h3: '#7ed6df', m: '#e0faff', c: 'linear-gradient(135deg,#22a6b3,#7ed6df)' }
+    ];
+
+    // ========== 인라인 패널 데이터 ==========
+    const COLORS = {
+      text: ['#000000', '#333333', '#666666', '#999999', '#FF0000', '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE'],
+      highlight: ['#FFEB3B', '#FFF59D', '#64B5F6', '#90CAF9', '#F48FB1', '#F8BBD0', '#81C784', '#A5D6A7', '#FFD54F', '#FFE082', '#FF8A65', '#FFAB91'],
+      underline: ['#000000', '#FF0000', '#0000FF', '#00AA00', '#FF6600', '#9C27B0', '#795548', '#607D8B']
+    };
+
+    let state = {
+      font: parseInt(localStorage.getItem('f')) || 14,
+      scale: parseFloat(localStorage.getItem('s')) || 1.0,
+      dark: localStorage.getItem('d') === 'true',
+      v: localStorage.getItem('v') || '100',
+      t: parseInt(localStorage.getItem('t')) || 0,
+      jsonld: '',
+      previewClick: localStorage.getItem('pv') === 'true',
+      selectedColor: { text: '#FF0000', hl: '#FFEB3B', ul: '#000000' }
+    };
+
+    let editor;
+
+    function cleanHTML(html) {
+      if (!html || typeof html !== 'string') return '';
+      const trimmed = html.trim();
+      if (trimmed.includes('<!DOCTYPE') || trimmed.includes('<html') || trimmed.includes('<head>')) {
+        try {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(trimmed, 'text/html');
+          const body = doc.body;
+          if (body && body.innerHTML) {
+            return body.innerHTML.trim();
+          }
+        } catch (e) {
+          console.warn('cleanHTML failed, returning original:', e);
+        }
+      }
+      return trimmed;
+    }
+
+    function createEditor() {
+      const ta = document.getElementById('cm-textarea');
+      if (typeof CodeMirror === 'undefined') {
+        ta.style.display = 'block';
+        ta.style.width = '100%';
+        ta.style.height = '100%';
+        ta.style.resize = 'none';
+        ta.style.border = '0';
+        ta.style.outline = 'none';
+        ta.style.padding = '14px';
+        ta.style.boxSizing = 'border-box';
+        ta.style.fontFamily = "'Fira Code','Consolas',monospace";
+        ta.style.fontSize = (state.font || 14) + 'px';
+        editor = {
+          _ta: ta,
+          getValue: () => ta.value,
+          setValue: (v) => { ta.value = v; },
+          focus: () => ta.focus(),
+          undo: () => document.execCommand('undo'),
+          redo: () => document.execCommand('redo'),
+          getSelection: () => {
+            const start = ta.selectionStart ?? 0;
+            const end = ta.selectionEnd ?? 0;
+            return ta.value.substring(start, end);
+          },
+          replaceSelection: (text) => {
+            const start = ta.selectionStart ?? 0;
+            const end = ta.selectionEnd ?? 0;
+            const before = ta.value.slice(0, start);
+            const after = ta.value.slice(end);
+            ta.value = before + text + after;
+            const pos = start + text.length;
+            ta.selectionStart = ta.selectionEnd = pos;
+          },
+          getCursor: () => ({ line: 0, ch: (ta.selectionStart ?? 0) }),
+          setCursor: () => { },
+          replaceRange: (text) => {
+            ta.value = ta.value + text;
+          },
+          scrollIntoView: () => { },
+          refresh: () => { },
+          on: (evt, fn) => {
+            if (evt === 'change') ta.addEventListener('input', fn);
+          },
+          setOption: () => { }
+        };
+        setTimeout(() => {
+          toast('⚠️ CodeMirror 로딩 실패: 인터넷/차단 확인');
+        }, 400);
+        return;
+      }
+      editor = CodeMirror.fromTextArea(
+        ta,
+        {
+          mode: 'htmlmixed',
+          theme: 'monokai',
+          lineNumbers: true,
+          lineWrapping: true,
+          indentUnit: 2,
+          tabSize: 2,
+          matchBrackets: true,
+          extraKeys: {
+            'Ctrl-Z': 'undo',
+            'Ctrl-Y': 'redo'
+          }
+        }
+      );
+    }
+
+    function init() {
+      createEditor();
+      try {
+        const saved = localStorage.getItem('bhe_content');
+        const cleaned = cleanHTML(saved || '');
+        editor.setValue((cleaned && cleaned.length > 0) ? cleaned : getDefault());
+      } catch (e) {
+        console.warn('localStorage read failed:', e);
+        editor.setValue(getDefault());
+      }
+      apply();
+      renderThemes();
+      setupRes();
+      setupCTAModal();
+      setupImgModal();
+      editor.on('change', () => {
+        clearTimeout(this.tid);
+        this.tid = setTimeout(() => {
+          render();
+          try {
+            const currentVal = editor.getValue();
+            const cleaned = cleanHTML(currentVal);
+            localStorage.setItem('bhe_content', cleaned);
+          } catch (e) {
+            console.warn('localStorage save failed:', e);
+          }
+        }, 400);
+      });
+      const pvBtn = document.getElementById('preview-click-toggle');
+      if (pvBtn) pvBtn.textContent = state.previewClick ? '🔓' : '🔒';
+      render();
+    }
+
+    function apply() {
+      document.body.classList.toggle('dark-mode', state.dark);
+      document.getElementById('dark-toggle').textContent = state.dark ? '☀️' : '🌙';
+      editor.setOption('theme', state.dark ? 'monokai' : 'default');
+      const cmEl = document.querySelector('.CodeMirror');
+      if (cmEl) cmEl.style.fontSize = state.font + 'px';
+      else if (editor && editor._ta) editor._ta.style.fontSize = state.font + 'px';
+      document.getElementById('font-size-val').textContent = state.font + 'px';
+      document.getElementById('viewport').style.transform = `scale(${state.scale})`;
+      document.getElementById('scale-val').textContent = Math.round(state.scale * 100) + '%';
+      setVWidth(state.v === '100' ? '100%' : state.v + 'px', state.v);
+      render();
+    }
+
+    function toggleDarkMode() {
+      state.dark = !state.dark;
+      localStorage.setItem('d', state.dark);
+      apply();
+      render();
+    }
+
+    function adjustFont(diff) {
+      state.font = Math.min(24, Math.max(12, state.font + diff));
+      localStorage.setItem('f', state.font);
+      apply();
+    }
+
+    function adjustScale(diff) {
+      state.scale = Math.min(2, Math.max(0.5, state.scale + diff));
+      localStorage.setItem('s', state.scale);
+      apply();
+    }
+
+    function setVWidth(width, mode) {
+      state.v = mode;
+      localStorage.setItem('v', mode);
+      document.getElementById('viewport').style.width = width;
+      document
+        .querySelectorAll('.view-opt')
+        .forEach(btn => btn.classList.toggle('active', btn.id === 'view-' + mode));
+    }
+
+    function togglePreviewClickMode() {
+      state.previewClick = !state.previewClick;
+      localStorage.setItem('pv', state.previewClick);
+      const btn = document.getElementById('preview-click-toggle');
+      if (btn) btn.textContent = state.previewClick ? '🔓' : '🔒';
+      toast(state.previewClick ? '미리보기: 링크 클릭 가능' : '미리보기: 클릭=코드 선택');
+      render();
+    }
+
+    function render() {
+      const frame = document.getElementById('preview-frame');
+      const viewport = document.getElementById('viewport');
+      const doc = frame.contentDocument;
+      const code = editor.getValue();
+      const t = THEMES[state.t];
+
+      const css = `
+        <style>
+          body {
+            font-family: 'Segoe UI', sans-serif;
+            line-height: 1.8;
+            color: #333;
+            margin: 0;
+            padding: 25px;
+            background: transparent;
+            overflow: visible;
+          }
+          .wrap {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 50px;
+          }
+          br {
+            display: block;
+            margin: 15px 0;
+            content: "";
+          }
+          img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            display: block;
+            margin: 25px auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+          }
+          h2 {
+            color: ${t.h2};
+            border-bottom: 3px solid ${t.h2};
+            padding-bottom: 10px;
+            margin: 55px 0 25px 0;
+            font-size: 1.6rem;
+          }
+          h3 {
+            color: ${t.h3};
+            margin: 35px 0 15px 0;
+            font-size: 1.3rem;
+            border-left: 5px solid ${t.h3};
+            padding-left: 10px;
+          }
+          a {
+            color: ${t.h2};
+            text-decoration: none;
+            font-weight: 600;
+          }
+          .meta-box {
+            background: ${t.m};
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 35px;
+            border: 1px solid #ddd;
+          }
+          .meta-desc-box {
+            background: ${t.m};
+            border-left: 4px solid ${t.h2};
+            padding: 18px 20px;
+            margin: 20px 0 30px 0;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #374151;
+          }
+          .meta-desc-title {
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: ${t.h3};
+            margin-bottom: 6px;
+          }
+          .meta-desc-text { margin: 0; }
+          .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 600px;
+            background: ${t.c};
+            color: #fff !important;
+            padding: 18px;
+            border-radius: 40px;
+            font-weight: 800;
+            font-size: 18px;
+            text-decoration: none !important;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            transition: 0.3s;
+            margin: 20px auto;
+          }
+          .cta-btn:hover {
+            transform: translateY(-5px);
+            filter: brightness(1.1);
+          }
+          ${state.dark
+          ? "body{background:#1e1e1e;color:#ddd;}.meta-box{background:#2a2a2a;border-color:#444;}.meta-desc-box{background:#111827;color:#e5e7eb;border-color:" + t.h3 + ";}"
+          : ''}
+          .wp-block-image { margin: 0; padding: 0; }
+        </style>
+      `;
+
+      doc.open();
+      doc.write(`
+        ${css}
+        <body>
+          <div class="wrap" id="wp-wrap">
+            ${code}
+          </div>
+          <script>
+            // ✅ 모든 에러 완전 차단
+            window.addEventListener('error', (e) => {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+              return false;
+            }, true);
+            
+            window.addEventListener('unhandledrejection', (e) => {
+              e.preventDefault();
+              return false;
+            });
+            
+            // console.error 오버라이드
+            const originalError = console.error;
+            console.error = function(...args) {
+              if (args[0] && typeof args[0] === 'string' && 
+                  (args[0].includes('ResizeObserver') || args[0].includes('Uncaught'))) {
+                return;
+              }
+              originalError.apply(console, args);
+            };
+            
+            // ResizeObserver 패치
+            if (window.ResizeObserver) {
+              const OriginalResizeObserver = window.ResizeObserver;
+              window.ResizeObserver = class extends OriginalResizeObserver {
+                constructor(callback) {
+                  super((entries, observer) => {
+                    window.requestAnimationFrame(() => {
+                      try {
+                        callback(entries, observer);
+                      } catch (e) {
+                        // 에러 무시
+                      }
+                    });
+                  });
+                }
+              };
+            }
+          <\/script>
+        </body>
+      `);
+      doc.close();
+
+      const syncHeight = () => {
+        const h = doc.documentElement.scrollHeight;
+        frame.style.height = h + 'px';
+        viewport.style.height = ((h + 100) * state.scale) + 'px';
+      };
+
+      setTimeout(syncHeight, 50);
+
+      if (doc.body) {
+        let resizeTimeout;
+        const debouncedSync = () => {
+          clearTimeout(resizeTimeout);
+          resizeTimeout = setTimeout(syncHeight, 100);
+        };
+        
+        const observer = new ResizeObserver(debouncedSync);
+        observer.observe(doc.body);
+      }
+
+      doc.body.onclick = (e) => {
+        if (state.previewClick) return;
+        if (e.target === doc.body || e.target.classList.contains('wrap')) {
+          openModal('img');
+          return;
+        }
+        const txt = e.target.innerText?.trim().slice(0, 20) || e.target.src;
+        if (!txt) return;
+        const cur = editor.getSearchCursor(txt, { line: 0, ch: 0 });
+        if (cur.findNext()) {
+          editor.setSelection(cur.from(), cur.to());
+          editor.scrollIntoView(cur.from(), 250);
+          editor.focus();
+        }
+      };
+    }
+
+    function renderThemes() {
+      const grid = document.getElementById('theme-grid');
+      grid.innerHTML = '';
+      THEMES.forEach((theme, index) => {
+        const card = document.createElement('div');
+        card.className = 'theme-card' + (index === state.t ? ' active' : '');
+        card.innerHTML = `
+          <div class="color-dot" style="background:${theme.h2}"></div>
+          <div style="font-size:0.7rem;font-weight:800;">${theme.n}</div>
+        `;
+        card.onclick = () => {
+          state.t = index;
+          localStorage.setItem('t', index);
+          renderThemes();
+          render();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function openModal(id) {
+      // ✅ 링크 모달 열 때 선택된 텍스트 자동 입력
+      if (id === 'url') {
+        const selectedText = editor.getSelection();
+        if (selectedText) {
+          document.getElementById('url-txt').value = selectedText;
+        } else {
+          document.getElementById('url-txt').value = '';
+        }
+        document.getElementById('url-val').value = '';
+        // URL 입력창에 포커스
+        setTimeout(() => {
+          document.getElementById('url-val').focus();
+        }, 100);
+      }
+      
+      document.getElementById('modal-' + id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById('modal-' + id).classList.remove('active');
+    }
+
+    window.addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal')) {
+        e.target.classList.remove('active');
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
+      }
+    });
+
+    function wrapSelection(tag) {
+      const selection = editor.getSelection();
+      editor.replaceSelection(`<${tag}>${selection}</${tag}>`);
+      if (!selection) {
+        const cur = editor.getCursor();
+        editor.setCursor(cur.line, cur.ch - (tag.length + 3));
+      }
+      editor.focus();
+    }
+
+    function insHighlight() {
+      const selection = editor.getSelection();
+      const open = '<span style="background-color:#fff3cd; padding:2px 6px; border-radius:6px;"><b>';
+      const close = '</b></span>';
+      editor.replaceSelection(open + selection + close);
+      if (!selection) {
+        const cur = editor.getCursor();
+        editor.setCursor(cur.line, cur.ch - close.length);
+      }
+      editor.focus();
+    }
+
+    function insAt(text) {
+      editor.replaceRange(text + '\n', editor.getCursor());
+      editor.focus();
+    }
+
+    function insBRQuick() {
+      insAt('<br>');
+    }
+
+    function insH() {
+      const level = document.getElementById('h-lv').value;
+      const text = document.getElementById('h-txt').value;
+      insAt(`<h${level}>${text}</h${level}>`);
+      closeModal('h');
+    }
+
+    function toggleImgLinkField() {
+      const imgType = document.getElementById('img-type').value;
+      const linkField = document.getElementById('img-link-field');
+      const targetField = document.getElementById('img-link-target-field');
+      if (imgType === 'linked') {
+        linkField.style.display = 'block';
+        targetField.style.display = 'block';
+      } else {
+        linkField.style.display = 'none';
+        targetField.style.display = 'none';
+      }
+    }
+
+    function updateImgSizeSlider() {
+      const preset = document.getElementById('img-size-preset').value;
+      const sliderField = document.getElementById('img-size-slider-field');
+      const slider = document.getElementById('img-size-slider');
+      const valueDisplay = document.getElementById('img-size-value');
+      if (preset === 'custom') {
+        sliderField.style.display = 'block';
+      } else {
+        sliderField.style.display = 'none';
+        slider.value = preset;
+        valueDisplay.textContent = preset + '%';
+      }
+    }
+
+    function setupImgModal() {
+      const imgSizeSlider = document.getElementById('img-size-slider');
+      const imgSizeValue = document.getElementById('img-size-value');
+      imgSizeSlider.addEventListener('input', function () {
+        imgSizeValue.textContent = this.value + '%';
+      });
+    }
+
+    function insImg() {
+      const url = document.getElementById('img-url').value;
+      const alt = document.getElementById('img-alt').value;
+      const isWP = document.getElementById('wp-mode').checked;
+      const imgType = document.getElementById('img-type').value;
+      const linkUrl = document.getElementById('img-link-url').value;
+      const sizePreset = document.getElementById('img-size-preset').value;
+      const sizeSlider = document.getElementById('img-size-slider').value;
+      let imgWidth = sizePreset === 'custom' ? sizeSlider : sizePreset;
+      let html = "";
+      let imgTag = "";
+      if (isWP) {
+        imgTag = `<img src="${url}" alt="${alt}" class="wp-image-0" style="width: ${imgWidth}%; height: auto; border-radius: 12px;"/>`;
+      } else {
+        imgTag = `<img src="${url}" alt="${alt}" style="width: ${imgWidth}%; height: auto;">`;
+      }
+      if (imgType === 'linked' && linkUrl) {
+        if (isWP) {
+          html = `<figure class="wp-block-image size-full"><a href="${linkUrl}">${imgTag}</a></figure>`;
+        } else {
+          html = `<a href="${linkUrl}">${imgTag}</a>`;
+        }
+      } else {
+        if (isWP) {
+          html = `<figure class="wp-block-image size-full">${imgTag}</figure>`;
+        } else {
+          html = imgTag;
+        }
+      }
+      insAt(html);
+      closeModal('img');
+    }
+
+    function adjustBrightness(hex, percent) {
+      const num = parseInt(hex.replace("#", ""), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = (num >> 16) + amt;
+      const G = (num >> 8 & 0x00FF) + amt;
+      const B = (num & 0x0000FF) + amt;
+      return "#" + (0x1000000 +
+        (R < 255 ? (R < 1 ? 0 : R) : 255) * 0x10000 +
+        (G < 255 ? (G < 1 ? 0 : G) : 255) * 0x100 +
+        (B < 255 ? (B < 1 ? 0 : B) : 255))
+        .toString(16).slice(1);
+    }
+
+    function setupCTAModal() {
+      document.querySelectorAll('#modal-cta .color-dot').forEach(dot => {
+        dot.addEventListener('click', function () {
+          const color = this.getAttribute('data-color');
+          const targetId = this.parentElement.previousElementSibling.id;
+          document.getElementById(targetId).value = color;
+          updateCTAPreview();
+        });
+      });
+      document.getElementById('cta-font-size').addEventListener('input', function () {
+        document.getElementById('cta-font-size-value').textContent = this.value + 'px';
+        updateCTAPreview();
+      });
+      [
+        'cta-txt', 'cta-url', 'cta-bg-color', 'cta-text-color',
+        'cta-width', 'cta-font-size', 'cta-shiny', 'cta-float', 'cta-shadow',
+        'cta-gradient', 'cta-hover'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', updateCTAPreview);
+          el.addEventListener('change', updateCTAPreview);
+        }
+      });
+      updateCTAPreview();
+    }
+
+    function updateCTAPreview() {
+      const txt = document.getElementById('cta-txt').value;
+      const bgColor = document.getElementById('cta-bg-color').value;
+      const textColor = document.getElementById('cta-text-color').value;
+      const width = document.getElementById('cta-width').value;
+      const fontSize = document.getElementById('cta-font-size').value;
+      const shiny = document.getElementById('cta-shiny').checked;
+      const float = document.getElementById('cta-float').checked;
+      const shadow = document.getElementById('cta-shadow').checked;
+      const gradient = document.getElementById('cta-gradient').checked;
+      const preview = document.getElementById('cta-preview');
+      let bg = bgColor;
+      if (gradient) {
+        bg = `linear-gradient(135deg, ${bgColor}, ${adjustBrightness(bgColor, 20)})`;
+      }
+      let animations = [];
+      if (shiny) animations.push('shiny 3s infinite linear');
+      if (float) animations.push('float 2s infinite ease-in-out');
+      let style = `
+        color: ${textColor};
+        font-size: ${fontSize}px;
+        border-radius: 12px;
+        padding: 16px 20px;
+        background: ${bg};
+        width: ${width};
+        height: 60px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+      `;
+      if (animations.length > 0) style += `animation: ${animations.join(', ')};`;
+      if (shadow) style += 'box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);';
+      if (shiny) {
+        style += `
+          background-image: linear-gradient(135deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+          background-size: 200% 100%;
+          background-position: -100% 0;
+        `;
+      }
+      preview.innerHTML = `<a href="#" style="${style}" onclick="return false;">${txt}</a>`;
+    }
+
+    function insCTA() {
+      const txt = document.getElementById('cta-txt').value;
+      const url = document.getElementById('cta-url').value;
+      const bgColor = document.getElementById('cta-bg-color').value;
+      const textColor = document.getElementById('cta-text-color').value;
+      const width = document.getElementById('cta-width').value;
+      const fontSize = document.getElementById('cta-font-size').value;
+      const shiny = document.getElementById('cta-shiny').checked;
+      const float = document.getElementById('cta-float').checked;
+      const shadow = document.getElementById('cta-shadow').checked;
+      const gradient = document.getElementById('cta-gradient').checked;
+      const hover = document.getElementById('cta-hover').value;
+      const uniqueClass = 'wp-button-' + Math.random().toString(36).substr(2, 9);
+      let bg = bgColor;
+      if (gradient) bg = `linear-gradient(135deg, ${bgColor}, ${adjustBrightness(bgColor, 20)})`;
+      let animations = [];
+      if (shiny) animations.push('shiny 3s infinite linear');
+      if (float) animations.push('float 2s infinite ease-in-out');
+      let hoverStyle = '';
+      switch (hover) {
+        case 'opacity': hoverStyle = 'opacity: 0.8 !important;'; break;
+        case 'scale': hoverStyle = 'transform: scale(1.05) !important;'; break;
+        case 'pulse': hoverStyle = 'animation: pulse 0.6s ease-in-out !important;'; break;
+      }
+      let animationCSS = '';
+      if (shiny) animationCSS += '@keyframes shiny { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }\n';
+      if (float) animationCSS += '@keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }\n';
+      if (hover === 'pulse') animationCSS += '@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }\n';
+      const code = `<!-- 워드프레스 구텐베르크 HTML 블록 호환 버튼 -->
+<div class="wp-button-container">
+  <a href="${url}" class="${uniqueClass}">
+    ${txt}
+  </a>
+</div>
+<style>
+.wp-button-container {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin: 30px 0 !important;
+  padding: 6px 0 !important;
+  box-sizing: border-box !important;
+}
+.${uniqueClass} {
+  color: ${textColor} !important;
+  font-size: ${fontSize}px !important;
+  border-radius: 12px !important;
+  padding: 12px 20px !important;
+  background: ${bg} !important;
+  border: none !important;
+  width: ${width} !important;
+  height: 56px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: inherit !important;
+  font-weight: bold !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  transition: all 0.3s ease !important;
+  overflow: hidden !important;
+  position: relative !important;
+  z-index: 1 !important;
+  box-sizing: border-box !important;${animations.length > 0 ? ' animation: ' + animations.join(', ') + ' !important;' : ''}${shiny ? ' background-image: linear-gradient(135deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%) !important; background-size: 200% 100% !important; background-position: -100% 0 !important;' : ''}${shadow ? ' box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;' : ''}
+}
+.${uniqueClass}:hover {
+  ${hoverStyle}
+}
+.${uniqueClass}:focus {
+  outline: 2px solid ${bgColor} !important;
+  outline-offset: 2px !important;
+}
+${animationCSS}
+@media (max-width: 768px) {
+  .${uniqueClass} {
+    width: 90% !important;
+    font-size: ${Math.max(14, fontSize - 4)}px !important;
+    padding: 10px 16px !important;
+  }
+}
+.wp-block-html .${uniqueClass} {
+  color: ${textColor} !important;
+  background: ${bg} !important;
+}
+</style>`;
+      insAt(code);
+      closeModal('cta');
+    }
+
+    function insTbl() {
+      const rows = parseInt(document.getElementById('tbl-r').value, 10);
+      const cols = parseInt(document.getElementById('tbl-c').value, 10);
+      let html = '<table><thead><tr>';
+      for (let j = 0; j < cols; j++) html += '<th>제목</th>';
+      html += '</tr></thead><tbody>';
+      for (let i = 0; i < rows; i++) {
+        html += '<tr>';
+        for (let j = 0; j < cols; j++) html += '<td>내용</td>';
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      insAt(html);
+      closeModal('tbl');
+    }
+
+    function insURL() {
+      const url = document.getElementById('url-val').value;
+      const txt = document.getElementById('url-txt').value;
+      insAt(`<a href="${url}">${txt}</a>`);
+      closeModal('url');
+    }
+
+    function insAppBlock() {
+      const name = (document.getElementById('app-name')?.value || '').trim();
+      const iconUrl = (document.getElementById('app-icon')?.value || '').trim();
+      const gp = (document.getElementById('app-google')?.value || '').trim();
+      const ap = (document.getElementById('app-apple')?.value || '').trim();
+      if (!name) { toast('앱 이름을 입력해 주세요'); return; }
+      if (!gp && !ap) { toast('구글/애플 링크 중 최소 1개는 입력해 주세요'); return; }
+      const uid = 'appblk-' + Math.random().toString(36).slice(2, 10);
+      const btn = (href, label, imgSrc) => `
+        <a href="${href}" class="${uid}-btn" style="text-decoration:none;">
+          <img src="${imgSrc}" alt="${label}" style="height:24px;margin-right:10px;">
+          <span>${label}</span>
+        </a>
+      `;
+      let buttonsHtml = '';
+      if (gp) {
+        buttonsHtml += btn(gp, 'Google Play', 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Google_Play_Store_badge_EN.svg/1200px-Google_Play_Store_badge_EN.svg.png');
+      }
+      if (ap) {
+        buttonsHtml += btn(ap, 'App Store', 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Download_on_the_App_Store_Badge.svg/1200px-Download_on_the_App_Store_Badge.svg.png');
+      }
+      const iconHtml = iconUrl ? `<img src="${iconUrl}" alt="${name} 아이콘" style="width:72px;height:72px;border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,0.15);margin:0 auto 16px;display:block;">` : '';
+      const code = `<br>
+<div class="${uid}" style="max-width:420px;margin:30px auto;padding:28px 24px;text-align:center;font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#ffffff;border:1px solid #e5e7eb;border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+  ${iconHtml}
+  <div style="font-size:22px;font-weight:bold;color:#1f2937;margin-bottom:16px;">${name}</div>
+  <div style="margin-bottom:24px;font-size:15px;font-weight:600;color:#0056D2;">👇 앱 다운로드 바로가기 👇</div>
+  <div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:300px;margin:0 auto;">
+    ${buttonsHtml}
+  </div>
+  <style>
+    .${uid}-btn {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background-color:white;
+      color:#333;
+      border-radius:12px;
+      padding:14px 20px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+      transition:all 0.3s ease;
+      border:1px solid #e0e0e0;
+      position:relative;
+      overflow:hidden;
+      font-weight:500;
+    }
+    .${uid}-btn:hover {
+      transform:translateY(-5px) scale(1.05);
+      box-shadow:0 8px 15px rgba(0,0,0,0.15);
+      border-color:#d0d0d0;
+    }
+    .${uid}-btn:active {
+      transform:translateY(0);
+      box-shadow:0 3px 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</div>
+<br>`.trim();
+      insAt(code);
+      closeModal('app');
+      toast('앱 블록 삽입 완료!');
+    }
+
+    function convertToMarkdown() {
+      const input = document.getElementById('converter-input').value;
+      if (!input.trim()) {
+        toast('변환할 내용을 입력하세요');
+        return;
+      }
+      let markdown = input
+        .replace(/\<h1\>(.*?)\<\/h1\>/gi, '# $1')
+        .replace(/\<h2\>(.*?)\<\/h2\>/gi, '## $1')
+        .replace(/\<h3\>(.*?)\<\/h3\>/gi, '### $1')
+        .replace(/\<h4\>(.*?)\<\/h4\>/gi, '#### $1')
+        .replace(/\<h5\>(.*?)\<\/h5\>/gi, '##### $1')
+        .replace(/\<h6\>(.*?)\<\/h6\>/gi, '###### $1')
+        .replace(/\<strong\>(.*?)\<\/strong\>/gi, '**$1**')
+        .replace(/\<b\>(.*?)\<\/b\>/gi, '**$1**')
+        .replace(/\<em\>(.*?)\<\/em\>/gi, '*$1*')
+        .replace(/\<i\>(.*?)\<\/i\>/gi, '*$1*')
+        .replace(/\<a href="(.*?)"\>(.*?)\<\/a\>/gi, '[$2]($1)')
+        .replace(/\<img src="(.*?)" alt="(.*?)"\s*\/?\>/gi, '![$2]($1)')
+        .replace(/\<ul\>/gi, '')
+        .replace(/\<\/ul\>/gi, '')
+        .replace(/\<ol\>/gi, '')
+        .replace(/\<\/ol\>/gi, '')
+        .replace(/\<li\>(.*?)\<\/li\>/gi, '- $1')
+        .replace(/\<p\>(.*?)\<\/p\>/gi, '$1\n\n')
+        .replace(/\<br\s*\/?\>/gi, '\n')
+        .replace(/\<\/div\>/gi, '\n')
+        .replace(/\<div[^\>]*\>/gi, '');
+      document.getElementById('converter-output').value = markdown.trim();
+      toast('HTML → Markdown 변환 완료!');
+    }
+
+    function convertToHTML() {
+      const input = document.getElementById('converter-input').value;
+      if (!input.trim()) {
+        toast('변환할 내용을 입력하세요');
+        return;
+      }
+      let html = input
+        .replace(/^######\s+(.*)$/gm, '<h6>$1</h6>')
+        .replace(/^#####\s+(.*)$/gm, '<h5>$1</h5>')
+        .replace(/^####\s+(.*)$/gm, '<h4>$1</h4>')
+        .replace(/^###\s+(.*)$/gm, '<h3>$1</h3>')
+        .replace(/^##\s+(.*)$/gm, '<h2>$1</h2>')
+        .replace(/^#\s+(.*)$/gm, '<h1>$1</h1>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\_\_(.*?)\_\_/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\_(.*?)\_/g, '<em>$1</em>')
+        .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>')
+        .replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1">')
+        .replace(/^\-\s+(.*)$/gm, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>)+/gs, (match) => `<ul>\n${match}\n</ul>`)
+        .replace(/\n\n/g, '</p>\n<p>');
+      if (!html.includes('<p>') && !html.includes('<h')) {
+        html = `<p>${html}</p>`;
+      }
+      document.getElementById('converter-output').value = html.trim();
+      toast('Markdown → HTML 변환 완료!');
+    }
+
+    function copyConverterOutput() {
+      const output = document.getElementById('converter-output');
+      if (!output.value.trim()) {
+        toast('복사할 내용이 없습니다');
+        return;
+      }
+      navigator.clipboard.writeText(output.value)
+        .then(() => toast('📋 복사 완료!'))
+        .catch(() => {
+          output.select();
+          toast('Ctrl+C로 복사하세요');
+        });
+    }
+
+    function insertAd() {
+      insAt(`<br>
+<div style="margin: 40px 0; text-align: center;">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-7040793716815812"
+       data-ad-slot="5367387418"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>
+    (adsbygoogle = window.adsbygoogle || []).push({});
+  <\/script>
+</div>
+<br>`);
+    }
+
+    function insertFairTrade() {
+      insAt(
+        '<p style="color: #888; font-size: 13px; text-align: center; margin-top: 50px;">' +
+        '쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.' +
+        '</p>'
+      );
+    }
+
+    function generateTOC() {
+      const doc = document.getElementById('preview-frame').contentDocument;
+      const headings = doc.querySelectorAll('h2, h3');
+      if (!headings.length) return;
+      let tocHtml = '<div class="meta-box"><strong>📑 목차</strong><br>';
+      headings.forEach((h, i) => {
+        tocHtml += `
+<a href="#s${i + 1}"
+   style="display:block;margin-top:5px;
+          padding-left:${h.tagName === 'H3' ? '20px' : '0'};">
+   - ${h.innerText}
+</a>`;
+      });
+      tocHtml += '</div>';
+      let content = editor.getValue();
+      headings.forEach((h, i) => {
+        const tag = `<${h.tagName.toLowerCase()}`;
+        const regex = new RegExp(tag + '(?![^>]*id=)', 'i');
+        content = content.replace(regex, `${tag} id="s${i + 1}"`);
+      });
+      editor.setValue(content);
+      insAt(tocHtml);
+      closeModal('toc');
+    }
+
+    function makeJSONLD() {
+      const type = document.getElementById('seo-type').value;
+      const doc = document.getElementById('preview-frame').contentDocument;
+      let schema = {
+        '@context': 'https://schema.org',
+        '@type': type
+      };
+      if (type === 'FAQPage') {
+        const faqs = [];
+        const containers = doc.querySelectorAll('div[style*="background-color"], div[style*="background:"]');
+        containers.forEach(container => {
+          const paragraphs = container.querySelectorAll('p');
+          if (paragraphs.length >= 2) {
+            const questionText = paragraphs[0].innerText.trim();
+            const answerText = paragraphs[1].innerText.trim();
+            const hasQPattern = /^(Q|질문)\d+\./.test(questionText) || questionText.startsWith('[질문]');
+            const hasAPattern = /^A\./.test(answerText) || answerText.startsWith('답변:') || answerText.startsWith('[답변]');
+            if (hasQPattern && hasAPattern) {
+              const cleanQuestion = questionText.replace(/^(Q|질문)\d+\.\s*/, '')
+                .replace(/^\[질문\]\s*/, '');
+              const cleanAnswer = answerText.replace(/^A\.\s*/, '')
+                .replace(/^답변:\s*/, '')
+                .replace(/^\[답변\]\s*/, '');
+              if (cleanQuestion && cleanAnswer) {
+                faqs.push({
+                  '@type': 'Question',
+                  name: cleanQuestion,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: cleanAnswer
+                  }
+                });
+              }
+            }
+          }
+        });
+        if (faqs.length === 0) {
+          const allTextElements = Array.from(
+            doc.querySelectorAll('p, div, h3, h4, strong, b')
+          );
+          let currentQuestion = null;
+          allTextElements.forEach(el => {
+            const text = el.innerText.trim();
+            if (/^(Q|질문)\d+\./.test(text) || text.startsWith('[질문]')) {
+              currentQuestion = text.replace(/^(Q|질문)\d+\.\s*/, '')
+                .replace(/^\[질문\]\s*/, '');
+            }
+            else if (currentQuestion && (/^A\./.test(text) || text.startsWith('답변:') || text.startsWith('[답변]'))) {
+              const answer = text.replace(/^A\.\s*/, '')
+                .replace(/^답변:\s*/, '')
+                .replace(/^\[답변\]\s*/, '');
+              faqs.push({
+                '@type': 'Question',
+                name: currentQuestion,
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: answer
+                }
+              });
+              currentQuestion = null;
+            }
+          });
+        }
+        if (faqs.length > 0) {
+          schema.mainEntity = faqs;
+          toast(`✅ FAQ ${faqs.length}개 감지됨`);
+        } else {
+          const guide = `⚠️ FAQ 형식을 찾을 수 없습니다.
+
+FAQ 형식 예시:
+
+<div style="background-color: #f8f9fa; padding: 20px;">
+  <p>Q1. 질문 내용?</p>
+  <p>A. 답변 내용</p>
+</div>
+
+또는
+
+Q1. 질문 내용?
+A. 답변 내용`;
+          document.getElementById('seo-p').innerText = guide;
+          toast('⚠️ FAQ를 찾을 수 없습니다');
+          return;
+        }
+      } else {
+        schema.headline = doc.querySelector('h2')?.innerText || '블로그 포스팅 제목';
+      }
+      state.jsonld =
+        `<script type="application/ld+json">` +
+        `${JSON.stringify(schema, null, 2)}<\/script>`;
+      document.getElementById('seo-p').innerText = state.jsonld;
+      document.getElementById('seo-ins').style.display = 'block';
+    }
+
+    function insJSONLD() {
+      insAt(state.jsonld);
+      closeModal('seo');
+      toast('✅ JSON-LD 삽입 완료! schema.org/validator에서 검증하세요');
+    }
+
+    function copyHTML() {
+      navigator.clipboard
+        .writeText(editor.getValue()).catch(() => { prompt('복사 (Ctrl+C)', editor.getValue()); })
+        .then(() => toast('Copied!'));
+    }
+
+    function saveToLocal() {
+      try {
+        localStorage.setItem('bhe_content', editor.getValue());
+        toast('Saved!');
+      } catch (e) {
+        toast('저장 실패 (용량 초과 또는 접근 제한)');
+        console.error('localStorage save failed:', e);
+      }
+    }
+
+    function resetEditor() {
+      if (!confirm('리셋하시겠습니까? (작성 중인 내용이 초기화됩니다)')) return;
+      try {
+        localStorage.removeItem('bhe_content');
+      } catch (e) {
+        console.warn('localStorage remove failed:', e);
+      }
+      editor.setValue(getDefault());
+      render();
+    }
+
+    function clearCache() {
+      if (!confirm('모든 설정(테마, 글자 크기 등)과 저장된 내용을 완전히 삭제하고 초기화할까요?')) return;
+      try {
+        localStorage.clear();
+      } catch (e) {
+        console.warn('localStorage clear failed:', e);
+      }
+      location.reload();
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // ========== 인라인 패널 시스템 ==========
+    let currentPanel = null;
+
+    function togglePanel(panelType) {
+      const panel = document.getElementById('inline-panel');
+      if (currentPanel === panelType && panel.classList.contains('active')) {
+        closePanel();
+        return;
+      }
+      currentPanel = panelType;
+      buildPanelContent(panelType);
+      panel.classList.add('active');
+    }
+
+    function closePanel() {
+      document.getElementById('inline-panel').classList.remove('active');
+      currentPanel = null;
+    }
+
+    function applyAlign(align) {
+      const selection = editor.getSelection();
+      if (!selection) { toast('텍스트를 선택하세요'); return; }
+      const alignStyle = align === 'left' ? 'left' : align === 'center' ? 'center' : 'right';
+      editor.replaceSelection(`<div style="text-align:${alignStyle};">${selection}</div>`);
+      toast('정렬 완료!');
+    }
+
+    function buildPanelContent(type) {
+      const title = document.getElementById('panel-title');
+      const content = document.getElementById('panel-content');
+      
+      const panels = {
+        textcolor: () => `
+          <div class="panel-row"><span class="panel-label">색상</span>
+          <div class="color-grid">${COLORS.text.map(c => 
+            `<div class="color-dot" style="background:${c};width:40px;height:40px;cursor:pointer;" onclick="state.selectedColor.text='${c}'"></div>`
+          ).join('')}</div></div>
+          <div class="panel-row"><span class="panel-label">Hex 코드</span>
+          <input type="text" class="panel-input" id="text-color-hex" placeholder="#FF0000" value="${state.selectedColor.text}" maxlength="7"/></div>
+          <div class="panel-actions">
+          <button class="btn btn-primary" onclick="applyTextColor()">적용</button>
+          <button class="btn btn-secondary" onclick="closePanel()">취소</button></div>`,
+        
+        highlight: () => `
+          <div class="panel-row"><span class="panel-label">색상</span>
+          <div class="color-grid">${COLORS.highlight.map(c => 
+            `<div class="color-dot" style="background:${c};width:40px;height:40px;cursor:pointer;" onclick="updateHLPreview('${c}')"></div>`
+          ).join('')}</div></div>
+          <div class="panel-row"><span class="panel-label">투명도</span>
+          <input type="range" class="panel-input" id="hl-opacity-panel" min="10" max="100" value="60" step="10" oninput="updateHLPreview()"/>
+          <span id="hl-opacity-val">60%</span></div>
+          <div class="panel-row"><span class="panel-label">미리보기</span>
+          <div class="panel-preview" id="hl-preview">샘플 텍스트</div></div>
+          <div class="panel-actions">
+          <button class="btn btn-primary" onclick="applyHighlight()">적용</button>
+          <button class="btn btn-secondary" onclick="closePanel()">취소</button></div>`,
+        
+        underline: () => `
+          <div class="panel-row"><span class="panel-label">색상</span>
+          <div class="color-grid">${COLORS.underline.map(c => 
+            `<div class="color-dot" style="background:${c};width:40px;height:40px;cursor:pointer;" onclick="updateULPreview('${c}')"></div>`
+          ).join('')}</div></div>
+          <div class="panel-row"><span class="panel-label">두께</span>
+          <input type="range" class="panel-input" id="ul-thick-panel" min="1" max="5" value="2" oninput="updateULPreview()"/>
+          <span id="ul-thick-val">2px</span></div>
+          <div class="panel-row"><span class="panel-label">스타일</span>
+          <select class="panel-input" id="ul-style-panel" onchange="updateULPreview()">
+          <option value="solid">실선</option><option value="dotted">점선</option>
+          <option value="dashed">대시</option><option value="double">이중선</option><option value="wavy">물결</option></select></div>
+          <div class="panel-row"><span class="panel-label">미리보기</span>
+          <div class="panel-preview" id="ul-preview">샘플 텍스트</div></div>
+          <div class="panel-actions">
+          <button class="btn btn-primary" onclick="applyUnderline()">적용</button>
+          <button class="btn btn-secondary" onclick="closePanel()">취소</button></div>`,
+        
+        img: () => `
+          <div class="panel-row"><span class="panel-label">이미지 타입</span>
+          <select class="panel-input" id="img-type-panel" onchange="toggleImgLink()">
+          <option value="normal">일반</option><option value="linked">링크 이미지</option></select></div>
+          <div class="panel-row"><span class="panel-label">이미지 URL</span>
+          <input type="text" class="panel-input" id="img-url-panel" placeholder="https://..."/></div>
+          <div class="panel-row"><span class="panel-label">Alt</span>
+          <input type="text" class="panel-input" id="img-alt-panel" value="이미지"/></div>
+          <div class="panel-row" id="img-link-row" style="display:none;"><span class="panel-label">링크 URL</span>
+          <input type="text" class="panel-input" id="img-link-panel" placeholder="https://..."/></div>
+          <div class="panel-row"><span class="panel-label">크기</span>
+          <select class="panel-input" id="img-size-panel">
+          <option value="100">전체(100%)</option><option value="80">크게(80%)</option>
+          <option value="60">중간(60%)</option><option value="40">작게(40%)</option></select></div>
+          <div class="panel-row"><label style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="wp-mode-panel"/><span style="color:#10b981;font-weight:700;">WP 호환</span></label></div>
+          <div class="panel-actions">
+          <button class="btn btn-primary" onclick="insertImg()">삽입</button>
+          <button class="btn btn-secondary" onclick="closePanel()">취소</button></div>`,
+        
+        url: () => `
+          <div class="panel-row"><span class="panel-label">텍스트</span>
+          <input type="text" class="panel-input" id="url-txt-panel" value="${editor.getSelection()}"/></div>
+          <div class="panel-row"><span class="panel-label">URL</span>
+          <input type="text" class="panel-input" id="url-val-panel" placeholder="https://..."/></div>
+          <div class="panel-actions">
+          <button class="btn btn-primary" onclick="insertURL()">삽입</button>
+          <button class="btn btn-secondary" onclick="closePanel()">취소</button></div>`,
+        
+        designbox: () => `
+          <div class="panel-row"><span class="panel-label">타입</span>
+          <select class="panel-input" id="box-type-panel">
+          <option value="quote">💬 인용</option><option value="info">ℹ️ 정보</option>
+          <option value="warning">⚠️ 주의</option><option value="tip">✅ 팁</option><option value="danger">❌ 경고</option></select></div>
+          <div class="panel-row"><span class="panel-label">내용</span>
+          <textarea class="panel-input" id="box-content-panel" rows="3"></textarea></div>
+          <div class="panel-actions">
+          <button class="btn btn-primary" onclick="insertBox()">삽입</button>
+          <button class="btn btn-secondary" onclick="closePanel()">취소</button></div>`
+      };
+      
+      const titles = {
+        textcolor: '🎨 글씨색', highlight: '🖍️ 하이라이트', underline: '__ 밑줄',
+        img: '🖼️ 이미지', url: '🔗 링크', designbox: '📦 박스'
+      };
+      
+      if (panels[type]) {
+        title.textContent = titles[type];
+        content.innerHTML = panels[type]();
+        if (type === 'highlight') setTimeout(() => updateHLPreview(), 50);
+        if (type === 'underline') setTimeout(() => updateULPreview(), 50);
+      }
+    }
+
+    function applyTextColor() {
+      const color = document.getElementById('text-color-hex').value || state.selectedColor.text;
+      const sel = editor.getSelection();
+      if (!sel) { toast('텍스트를 선택하세요'); return; }
+      editor.replaceSelection(`<span style="color:${color};">${sel}</span>`);
+      closePanel(); toast('글씨색 적용!');
+    }
+
+    function updateHLPreview(color) {
+      if (color) state.selectedColor.hl = color;
+      const opacity = document.getElementById('hl-opacity-panel').value / 100;
+      document.getElementById('hl-opacity-val').textContent = (opacity * 100) + '%';
+      const rgb = state.selectedColor.hl.match(/\w\w/g).map(x => parseInt(x, 16));
+      const bg = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${opacity})`;
+      const p = document.getElementById('hl-preview');
+      p.style.backgroundColor = bg; p.style.padding = '4px 8px'; p.style.fontWeight = 'bold';
+    }
+
+    function applyHighlight() {
+      const sel = editor.getSelection();
+      if (!sel) { toast('텍스트를 선택하세요'); return; }
+      const p = document.getElementById('hl-preview');
+      editor.replaceSelection(`<span style="background-color:${p.style.backgroundColor};padding:2px 6px;border-radius:4px;"><b>${sel}</b></span>`);
+      closePanel(); toast('하이라이트 적용!');
+    }
+
+    function updateULPreview(color) {
+      if (color) state.selectedColor.ul = color;
+      const thick = document.getElementById('ul-thick-panel').value;
+      const style = document.getElementById('ul-style-panel').value;
+      document.getElementById('ul-thick-val').textContent = thick + 'px';
+      const rgb = state.selectedColor.ul.match(/\w\w/g).map(x => parseInt(x, 16));
+      const c = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      const p = document.getElementById('ul-preview');
+      p.style.textDecoration = `underline ${style}`;
+      p.style.textDecorationColor = c;
+      p.style.textDecorationThickness = thick + 'px';
+    }
+
+    function applyUnderline() {
+      const sel = editor.getSelection();
+      if (!sel) { toast('텍스트를 선택하세요'); return; }
+      const p = document.getElementById('ul-preview');
+      editor.replaceSelection(`<span style="text-decoration:${p.style.textDecoration};text-decoration-color:${p.style.textDecorationColor};text-decoration-thickness:${p.style.textDecorationThickness};">${sel}</span>`);
+      closePanel(); toast('밑줄 적용!');
+    }
+
+    function toggleImgLink() {
+      const type = document.getElementById('img-type-panel').value;
+      const row = document.getElementById('img-link-row');
+      if (row) row.style.display = type === 'linked' ? 'flex' : 'none';
+    }
+
+    function insertImg() {
+      const type = document.getElementById('img-type-panel').value;
+      const url = document.getElementById('img-url-panel').value.trim();
+      const alt = document.getElementById('img-alt-panel').value.trim() || '이미지';
+      const link = document.getElementById('img-link-panel') ? document.getElementById('img-link-panel').value.trim() : '';
+      const size = document.getElementById('img-size-panel').value;
+      const wp = document.getElementById('wp-mode-panel').checked;
+      if (!url) { toast('URL을 입력하세요'); return; }
+      const img = wp ? `<img src="${url}" alt="${alt}" class="wp-image-0" style="width:${size}%;height:auto;border-radius:12px;"/>` 
+        : `<img src="${url}" alt="${alt}" style="width:${size}%;height:auto;border-radius:12px;display:block;margin:25px auto;"/>`;
+      const html = (type === 'linked' && link) ? (wp ? `<figure class="wp-block-image"><a href="${link}">${img}</a></figure>` : `<a href="${link}">${img}</a>`) 
+        : (wp ? `<figure class="wp-block-image">${img}</figure>` : img);
+      editor.replaceSelection(html); closePanel(); toast('이미지 삽입!');
+    }
+
+    function insertURL() {
+      const txt = document.getElementById('url-txt-panel').value.trim();
+      const url = document.getElementById('url-val-panel').value.trim();
+      if (!txt || !url) { toast('텍스트와 URL을 입력하세요'); return; }
+      editor.replaceSelection(`<a href="${url}">${txt}</a>`);
+      closePanel(); toast('링크 삽입!');
+    }
+
+    function insertBox() {
+      const type = document.getElementById('box-type-panel').value;
+      const content = document.getElementById('box-content-panel').value.trim();
+      if (!content) { toast('내용을 입력하세요'); return; }
+      const s = {quote:'border-left:4px solid #9E9E9E;background:#F5F5F5;padding:15px 20px;font-style:italic;color:#555;',
+        info:'border-left:4px solid #2196F3;background:#E3F2FD;padding:15px 20px;color:#0D47A1;',
+        warning:'border-left:4px solid #FF9800;background:#FFF3E0;padding:15px 20px;color:#E65100;',
+        tip:'border-left:4px solid #4CAF50;background:#E8F5E9;padding:15px 20px;color:#1B5E20;',
+        danger:'border-left:4px solid #F44336;background:#FFEBEE;padding:15px 20px;color:#B71C1C;'};
+      editor.replaceSelection(`<div style="${s[type]}border-radius:8px;margin:20px 0;">${content}</div>`);
+      closePanel(); toast('박스 삽입!');
+    }
+
+    function setupRes() {
+      const resizer = document.getElementById('resizer');
+      const leftPane = document.getElementById('editor-pane');
+      const rightPane = document.getElementById('preview-pane');
+
+      resizer.onmousedown = (e) => {
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startWidth = leftPane.offsetWidth;
+        const startHeight = leftPane.offsetHeight;
+        const isMobile = window.innerWidth <= 768;
+
+        document.onmousemove = (me) => {
+          if (isMobile) {
+            // 모바일: 상하 분할
+            const parentHeight = resizer.parentNode.offsetHeight;
+            const diffY = me.clientY - startY;
+            const percent = (startHeight + diffY) / parentHeight * 100;
+            
+            leftPane.style.height = percent + '%';
+            rightPane.style.height = (100 - percent) + '%';
+          } else {
+            // PC: 좌우 분할
+            const parentWidth = resizer.parentNode.offsetWidth;
+            const diffX = me.clientX - startX;
+            const percent = (startWidth + diffX) / parentWidth * 100;
+
+            leftPane.style.width = percent + '%';
+            rightPane.style.width = (100 - percent) + '%';
+          }
+        };
+
+        document.onmouseup = () => {
+          document.onmousemove = null;
+          editor.refresh();
+        };
+      };
+      
+      // 터치 이벤트 지원 (모바일)
+      resizer.ontouchstart = (e) => {
+        const touch = e.touches[0];
+        const startY = touch.clientY;
+        const startHeight = leftPane.offsetHeight;
+        const isMobile = window.innerWidth <= 768;
+
+        document.ontouchmove = (te) => {
+          if (isMobile) {
+            const touchMove = te.touches[0];
+            const parentHeight = resizer.parentNode.offsetHeight;
+            const diffY = touchMove.clientY - startY;
+            const percent = (startHeight + diffY) / parentHeight * 100;
+            
+            leftPane.style.height = percent + '%';
+            rightPane.style.height = (100 - percent) + '%';
+          }
+        };
+
+        document.ontouchend = () => {
+          document.ontouchmove = null;
+          editor.refresh();
+        };
+      };
+    }
+
+    function getDefault() {
+      return `<div style="max-width: 800px; margin: 0 auto; line-height: 1.8; color: #333;">
+  <div class="meta-desc-box">
+    <div class="meta-desc-title">META DESCRIPTION</div>
+    <p class="meta-desc-text">
+      이 영역은 검색 결과에 노출되는 메타디스크립션 예시입니다. 핵심 키워드를 자연스럽게 포함해 2~3문장으로 요약해 주세요.
+    </p>
+  </div>
+
+  <h2>에디터 사용법</h2>
+  <p>상단 툴바에서 다양한 기능을 사용할 수 있습니다.</p>
+
+  <h3>주요 기능</h3>
+  <ul>
+    <li>🌈 20가지 테마</li>
+    <li>🖼️ 이미지 삽입 (링크 + 크기 조절)</li>
+    <li>✨ 반짝이는 버튼 생성기</li>
+    <li>📑 자동 목차 생성</li>
+    <li>📝 메타디스크립션 박스</li>
+  </ul>
+
+  <div style="text-align:center; margin:34px 0;">
+    <a href="https://www.coupang.com" class="cta-btn">🛒 버튼 예시</a>
+  </div>
+
+  <h2>시작하기</h2>
+  <p>이제 이 내용을 지우고 자유롭게 작성해보세요!</p>
+</div>`;
+    }
+
+    function __mergeStyle(el, add) {
+      const cur = (el.getAttribute('style') || '').trim();
+      if (!cur) {
+        el.setAttribute('style', add);
+        return;
+      }
+      if (el.getAttribute('data-theme-applied') === '1') return;
+      el.setAttribute('style', `${cur}${cur.endsWith(';') ? '' : ';'} ${add}`);
+    }
+
+    function applyThemeInline() {
+      const t = THEMES[state.t];
+      const raw = editor.getValue();
+      localStorage.setItem('theme_backup_html', raw);
+      localStorage.setItem('theme_backup_time', new Date().toISOString());
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(`<div id="__root__">${raw}</div>`, 'text/html');
+      const root = doc.getElementById('__root__');
+      const alreadyWrapped =
+        root.querySelector('[data-universal-wrap="1"]') ||
+        (root.firstElementChild &&
+          ((root.firstElementChild.getAttribute('style') || '').includes('max-width: 800px') ||
+            (root.firstElementChild.getAttribute('style') || '').includes('max-width:800px')));
+      if (!alreadyWrapped) {
+        const wrap = doc.createElement('div');
+        wrap.setAttribute('data-universal-wrap', '1');
+        wrap.setAttribute(
+          'style',
+          "max-width:800px;margin:0 auto;line-height:1.8;color:#333;font-family:system-ui,'Segoe UI','Malgun Gothic',sans-serif;"
+        );
+        while (root.firstChild) wrap.appendChild(root.firstChild);
+        root.appendChild(wrap);
+      }
+      root.querySelectorAll('h2').forEach(h2 => {
+        __mergeStyle(
+          h2,
+          `color:${t.h2};border-bottom:3px solid ${t.h2};padding-bottom:10px;margin:55px 0 25px 0;font-size:1.6rem;`
+        );
+        h2.setAttribute('data-theme-applied', '1');
+      });
+      root.querySelectorAll('h3').forEach(h3 => {
+        __mergeStyle(
+          h3,
+          `color:${t.h3};margin:35px 0 15px 0;font-size:1.3rem;border-left:5px solid ${t.h3};padding-left:10px;`
+        );
+        h3.setAttribute('data-theme-applied', '1');
+      });
+      root.querySelectorAll('.meta-box').forEach(box => {
+        __mergeStyle(
+          box,
+          `background:${t.m};padding:25px;border-radius:10px;margin-bottom:35px;border:1px solid #ddd;`
+        );
+        box.setAttribute('data-theme-applied', '1');
+      });
+      root.querySelectorAll('.meta-desc-box').forEach(box => {
+        __mergeStyle(
+          box,
+          `background:${t.m};border-left:4px solid ${t.h2};padding:18px 20px;margin:20px 0 30px 0;border-radius:10px;font-size:14px;color:#374151;`
+        );
+        box.setAttribute('data-theme-applied', '1');
+      });
+      root.querySelectorAll('.meta-desc-title').forEach(tt => {
+        __mergeStyle(
+          tt,
+          `font-weight:700;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;color:${t.h3};margin-bottom:6px;`
+        );
+        tt.setAttribute('data-theme-applied', '1');
+      });
+      root.querySelectorAll('.meta-desc-text').forEach(p => {
+        __mergeStyle(p, `margin:0;`);
+        p.setAttribute('data-theme-applied', '1');
+      });
+      root.querySelectorAll('a').forEach(a => {
+        if (!a.classList.contains('cta-btn')) {
+          __mergeStyle(a, `color:${t.h2};text-decoration:none;font-weight:600;`);
+          a.setAttribute('data-theme-applied', '1');
+        }
+        if (a.getAttribute('target') === '_blank') a.removeAttribute('target');
+      });
+      root.querySelectorAll('img').forEach(img => {
+        __mergeStyle(
+          img,
+          `max-width:100%;height:auto;border-radius:12px;display:block;margin:25px auto;box-shadow:0 4px 20px rgba(0,0,0,0.1);`
+        );
+        img.setAttribute('data-theme-applied', '1');
+      });
+      root.querySelectorAll('table').forEach(tbl => {
+        __mergeStyle(tbl, `width:100%;border-collapse:collapse;margin:20px 0;`);
+        tbl.setAttribute('data-theme-applied', '1');
+        tbl.querySelectorAll('th').forEach(th => {
+          __mergeStyle(
+            th,
+            `background:${t.h2};color:#fff;padding:12px;border:1px solid #ddd;text-align:left;`
+          );
+          th.setAttribute('data-theme-applied', '1');
+        });
+        tbl.querySelectorAll('td').forEach(td => {
+          __mergeStyle(td, `padding:12px;border:1px solid #ddd;`);
+          td.setAttribute('data-theme-applied', '1');
+        });
+      });
+      root.querySelectorAll('a.cta-btn').forEach(btn => {
+        __mergeStyle(
+          btn,
+          `display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:600px;background:${t.c};color:#fff;text-decoration:none;padding:18px;border-radius:40px;font-weight:800;font-size:18px;box-shadow:0 10px 20px rgba(0,0,0,0.15);margin:20px auto;`
+        );
+        btn.setAttribute('data-theme-applied', '1');
+        if (btn.getAttribute('target') === '_blank') btn.removeAttribute('target');
+      });
+      const out = root.innerHTML.trim();
+      editor.setValue(out);
+      toast('테마가 코드에 적용됐어요!');
+    }
+
+    function restoreBeforeTheme() {
+      const backup = localStorage.getItem('theme_backup_html');
+      if (!backup) {
+        toast('되돌릴 백업이 없어요!');
+        return;
+      }
+      editor.setValue(backup);
+      toast('적용 전 코드로 되돌렸어요!');
+    }
+
+    /* ✅ 새로 추가된 기능: H2, H3 태그의 style 속성만 제거 (id, class는 유지) */
+    function removeHeadingStyles() {
+      const raw = editor.getValue();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(`<div id="__root__">${raw}</div>`, 'text/html');
+      const root = doc.getElementById('__root__');
+
+      // H2, H3 태그 찾아서 style 속성만 제거
+      root.querySelectorAll('h2, h3').forEach(heading => {
+        heading.removeAttribute('style');
+      });
+
+      const out = root.innerHTML.trim();
+      editor.setValue(out);
+      toast('✅ 제목 스타일이 제거되었습니다 (id는 유지됨)');
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
